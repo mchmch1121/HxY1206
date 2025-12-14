@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>HXY MAPPING TOOL</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        body { 
+            padding: 20px; 
+            background: #1a2e27; 
+            min-height: 100vh;
+            color: #e8f0ed; 
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 0 10px;
+        }
+        h3 { 
+            text-align: center; 
+            color: #d4e6df; 
+            margin: 20px 0 10px; 
+            font-size: 24px; 
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .shortcut-tip { 
+            text-align: center; 
+            color: #b8d1c7; 
+            font-size: 14px; 
+            margin: 0 0 25px;
+            padding: 8px 15px;
+            background: #23473b; 
+            border-radius: 4px;
+            display: inline-block;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid #3a6b59;
+        }
+        
+        /* 分页样式 */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #3a6b59;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #23473b;
+            border: 1px solid #3a6b59;
+            border-bottom: none;
+            margin: 0 5px;
+            border-radius: 6px 6px 0 0;
+            transition: all 0.3s ease;
+        }
+        .tab.active {
+            background: #1a2e27;
+            color: #8fc7b2;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 基础参数区样式 - 暗粉绿卡片 */
+        .param-section { 
+            background: #23473b; 
+            padding: 25px; 
+            border-radius: 8px; 
+            border: 1px solid #3a6b59; 
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: box-shadow 0.3s ease;
+        }
+        .param-section:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .item { 
+            margin: 20px 0; 
+            padding-bottom: 15px;
+            border-bottom: 1px solid #3a6b59; 
+        }
+        .item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            color: #d4e6df; 
+            font-size: 14px;
+        }
+        label::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #8fc7b2; 
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        select, input[type="number"], input[type="text"], input[type="color"], input[type="file"] { 
+            padding: 8px 12px; 
+            font-size: 14px; 
+            border: 1px solid #4a8c75; 
+            border-radius: 4px;
+            background: #1f3d34; 
+            color: #e8f0ed; 
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        select:focus, input:focus { 
+            outline: none; 
+            border-color: #8fc7b2; 
+            box-shadow: 0 0 0 2px rgba(143, 199, 178, 0.2);
+        }
+        .checkbox { 
+            width: 16px; 
+            height: 16px; 
+            margin-left: 0px;
+            margin-right: 5px; 
+            accent-color: #8fc7b2;
+        }
+        .switch-label { 
+            display: inline-block; 
+            margin-right: 15px; 
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+        .switch-label::before { 
+            display: none; 
+        }
+        .btn-group { 
+            text-align: center; 
+            margin: 20px 0;
+        }
+        .btn { 
+            padding: 10px 20px; 
+            margin: 0 8px; 
+            background: #3a6b59; 
+            color: #e8f0ed; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            transition: all 0.2s ease;
+        }
+        .btn:hover { 
+            background: #4a8c75; 
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .preview-section { 
+            text-align: center; 
+        }
+        .canvas-box { 
+            position: relative;
+            padding: 20px;
+            background: #1c3730;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #3a6b59;
+            width: 100%;
+            overflow-x: auto;
+        }
+        .canvas-box.transparent-bg {
+            background-image: linear-gradient(45deg, #3a6b59 25%, transparent 25%), 
+                              linear-gradient(-45deg, #3a6b59 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #3a6b59 75%), 
+                              linear-gradient(-45deg, transparent 75%, #3a6b59 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        canvas { 
+            display: inline-block;
+            border: 1px solid #4a8c75; 
+            border-radius: 4px; 
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            max-width: 100%;
+            height: auto;
+            max-height: 80vh;
+            transition: all 0.3s ease;
+        }
+        canvas:hover {
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        }
+        .num-input { width: 80px; }
+        .result-input { 
+            width: 150px; 
+            margin-right: 10px; 
+            background: #1a2e27; 
+            border: 1px solid #3a6b59;
+        }
+        .line-type-select { width: 120px; margin-right: 10px; }
+        .line-width-input { width: 120px; margin-right: 8px; }
+        .dash-gap-input { width: 120px; margin-right: 8px; }
+        .radius-input { width: 120px; margin-right: 8px; }
+        .text-input { width: 120px; margin-right: 10px; }
+        .text-size-input { width: 120px; margin-right: 8px; }
+        .text-pos-input { width: 120px; margin-right: 8px; }
+        .text-stroke-input { width: 120px; margin-right: 8px; }
+        .text-shadow-input { width: 120px; margin-right: 8px; }
+        .logo-group { 
+            display: inline-block; 
+            vertical-align: top; 
+            background: #1f3d34; 
+            padding: 15px; 
+            border-radius: 6px; 
+            margin-bottom: 15px; 
+            width: 100%; 
+            max-width: 1000px;
+            border: 1px solid #3a6b59;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .logo-upload { 
+            margin-right: 10px; 
+            padding: 8px 12px; 
+            cursor: pointer;
+            border: 1px solid #4a8c75;
+            border-radius: 4px;
+            background: #1c3730;
+            color: #b8d1c7;
+            transition: all 0.2s ease;
+        }
+        .logo-upload:hover {
+            background: #23473b;
+            border-color: #8fc7b2;
+        }
+        .logo-preview { 
+            width: 160px; 
+            height: 90px; 
+            border: 1px dashed #4a8c75; 
+            display: inline-block; 
+            vertical-align: middle; 
+            margin-right: 10px; 
+            border-radius: 4px; 
+            overflow: hidden;
+            background: #1c3730;
+            transition: border-color 0.2s ease;
+        }
+        .logo-preview:hover {
+            border-color: #8fc7b2;
+        }
+        .logo-preview img { width: 100%; height: 100%; object-fit: contain; }
+        .logo-pos-input { width: 100px; margin-right: 8px; margin-left: 8px;}
+        .logo-size-input { 
+            width: 100px; 
+            margin-right: 8px;
+            margin-left: 8px;
+        }
+        .logo-opacity-input { width: 100px; margin-right: 8px; }
+        .pos-tip { 
+            color: #8fc7b2; 
+            font-size: 12px; 
+            margin-left: 5px;
+        }
+        .text-group { 
+            background: #1f3d34; 
+            padding: 15px; 
+            border-radius: 6px; 
+            margin-bottom: 15px; 
+            border: 1px solid #3a6b59;
+        }
+        .image-groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        .image-group {
+            background: #1f3d34;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #3a6b59;
+        }
+        .image-upload {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            cursor: pointer;
+            border: 1px solid #4a8c75;
+            border-radius: 4px;
+            background: #1c3730;
+            color: #b8d1c7;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+        .image-upload:hover {
+            background: #23473b;
+            border-color: #8fc7b2;
+        }
+        .image-size-input, .image-pos-input {
+            width: 80px;
+            margin-right: 8px;
+        }
+        .coord-tip {
+            color: #8fc7b2;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        .color-input {
+            width: 50px;
+            height: 34px;
+            padding: 2px;
+            border: 1px solid #4a8c75;
+            border-radius: 4px;
+            background: #1f3d34;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3>HXY MAPPING TOOL</h3>
+        <div class="shortcut-tip">VIDEO TEAM</div>
+        
+        <!-- 分页标签 -->
+        <div class="tabs">
+            <div class="tab active" data-tab="chessboard">MAPPING GENERATOR</div>
+            <div class="tab" data-tab="multiple">MULTIPLE MAPPING</div>
+        </div>
+        
+        <!-- 棋盘格生成页面 -->
+        <div class="tab-content active" id="chessboard-content">
+            <div class="param-section">
+                <div class="item">
+                    <label>1. LED MODEL：</label>
+                    <select id="model" class="model-select" onchange="calculateAll()">
+                        <option value="T3" selected>T3</option>
+                        <option value="C4">C4</option>
+                        <option value="C5">C5</option>
+                        <option value="DN2.9">DN2.9</option>
+                        <option value="F3">F3</option>
+                        <option value="F3_1M">F3 1M</option>
+                        <option value="F2">F2</option>
+                    </select>
+                </div>
+                
+                <div class="item">
+                    <label>2. Arrangement method：</label>
+                    <input type="number" id="col" class="num-input" value="7" min="1" max="80" oninput="calculateAll()"> × 
+                    <input type="number" id="row" class="num-input" value="8" min="1" max="80" oninput="calculateAll()">
+                </div>
+                
+                <div class="item">
+                    <label>3.LED SPEC：</label>
+                    <br>
+                    <input type="text" id="singleRes" class="result-input" readonly placeholder="单屏分辨率（像素）">
+                    <input type="text" id="singleSize" class="result-input" readonly placeholder="单屏尺寸（m）">
+                </div>
+                
+                <div class="item">
+                    <label>4. Total Pixels：</label>
+                    <br>
+                    <input type="text" id="totalRes" class="result-input" readonly placeholder="总分辨率（像素）">
+                    <input type="text" id="totalSize" class="result-input" readonly placeholder="总尺寸（m）">
+                </div>
+                
+                <div class="item">
+                    <label>5.Chess Board Color：</label>
+                    <label class="switch-label">Color 1：</label>
+                    <input type="color" id="color1" value="#000000" onchange="generateChessboard()">
+                    <label class="switch-label" style="margin-left: 10px;">Color 2 ：</label>
+                    <input type="color" id="color2" value="#FFFFFF" onchange="generateChessboard()">
+                </div>
+
+                <!-- 对角线配置 -->
+                <div class="item">
+                    <label>6. Diagonal：</label>
+                    <br>
+                    <input type="checkbox" id="showDiagonal" class="checkbox" checked onchange="generateChessboard()">
+                    <label class="switch-label">Show</label>
+                    
+                    <select id="diagonalLineType" class="line-type-select" onchange="generateChessboard()">
+                        <option value="solid">Line</option>
+                        <option value="dashed">Dotted line</option>
+                    </select>
+                    
+                    <label class="switch-label">Adjust（PX）：</label>
+                    <input type="number" id="diagonalLineWidth" class="line-width-input" value="3" min="1" max="99" oninput="generateChessboard()">px
+                    
+                    <label class="switch-label" style="margin-left: 10px;">Distance（PX）：</label>
+                    <input type="number" id="diagonalDashGap" class="dash-gap-input" value="5" min="1" max="99" oninput="generateChessboard()">px
+                    
+                    <label class="switch-label" style="margin-left: 10px;">Color：</label>
+                    <input type="color" id="diagonalColor" value="#ff0000" onchange="generateChessboard()">
+                </div>
+
+                <!-- 圆形配置 -->
+                <div class="item">
+                    <label>7. Central Circle：</label>
+                    <br>
+                    <input type="checkbox" id="showCircle" class="checkbox" checked onchange="generateChessboard()">
+                    <label class="switch-label">Show</label>
+                    
+                    <select id="circleLineType" class="line-type-select" onchange="generateChessboard()">
+                        <option value="solid">Line</option>
+                        <option value="dashed">Dotted line</option>
+                    </select>
+                    
+                    <label class="switch-label">Adjust（PX）：</label>
+                    <input type="number" id="circleLineWidth" class="line-width-input" value="3" min="1" max="99" oninput="generateChessboard()">px
+                    
+                    <label class="switch-label" style="margin-left: 10px;">Distance（PX）：</label>
+                    <input type="number" id="circleDashGap" class="dash-gap-input" value="5" min="1" max="99" oninput="generateChessboard()">px
+                    
+                    <label class="switch-label" style="margin-left: 10px;">Color：</label>
+                    <input type="color" id="circleColor" value="#00ff00" onchange="generateChessboard()">
+                    
+                    <label class="switch-label" style="margin-left: 10px;">Radius（PX）：</label>
+                    <input type="number" id="circleRadius" class="radius-input" value="80" min="10" max="999" oninput="generateChessboard()">px
+                </div>
+
+                <!-- 外框线配置 -->
+                <div class="item">
+                    <label>8. Outer Border：</label>
+                    <br>
+                    <input type="checkbox" id="showOuterFrame" class="checkbox" checked onchange="generateChessboard()">
+                    <label class="switch-label">Show the line</label>
+                    
+                    <select id="outerFrameLineType" class="line-type-select" onchange="generateChessboard()">
+                        <option value="solid">LINE</option>
+                        <option value="dashed">Dotted line</option>
+                    </select>
+                    
+                    <label class="switch-label">Adjust（PX）：</label>
+                    <input type="number" id="outerFrameLineWidth" class="line-width-input" value="3" min="1" max="99" oninput="generateChessboard()">px
+                    
+                    <label class="switch-label" style="margin-left: 10px;">Distance（PX）：</label>
+                    <input type="number" id="outerFrameDashGap" class="dash-gap-input" value="5" min="1" max="99" oninput="generateChessboard()">px
+                    
+                    <label class="switch-label" style="margin-left: 10px;">Color：</label>
+                    <input type="color" id="outerFrameColor" value="#1a90d9" onchange="generateChessboard()">
+                </div>
+
+                <!-- 自定义文字配置 -->
+                <div class="item">
+                    <label>9. TEXT：</label>
+                    <br>
+                    <!-- TEXT 1 -->
+                    <div class="text-group">
+                        <input type="checkbox" id="showText1" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">TEXT 1：</label>
+                        <input type="text" id="text1Content" class="text-input" value="Main" oninput="generateChessboard()">
+                        <input type="color" id="text1Color" value="#ff0000" onchange="generateChessboard()">
+                        <label class="switch-label">Size（PX）：</label>
+                        <input type="number" id="text1Size" class="text-size-input" value="24" min="8" max="9999" oninput="generateChessboard()">px
+                        <br>
+                        <label class="switch-label">Position：</label>
+                        X<input type="number" id="text1X" class="text-pos-input" value="896" min="0" max="4000" oninput="generateChessboard()">
+                        Y<input type="number" id="text1Y" class="text-pos-input" value="205" min="0" max="4000" oninput="generateChessboard()">
+                        <br>
+                        <input type="checkbox" id="text1Bold" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Bold</label>
+                        
+                        <input type="checkbox" id="text1Stroke" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Outline：</label>
+                        <input type="color" id="text1StrokeColor" value="#000000" onchange="generateChessboard()">
+                        <label class="switch-label">Outline Size：</label>
+                        <input type="number" id="text1StrokeWidth" class="text-stroke-input" value="2" min="1" max="20" oninput="generateChessboard()">px
+                        
+                        <input type="checkbox" id="text1Shadow" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Shadow：</label>
+                        <input type="color" id="text1ShadowColor" value="#666666" onchange="generateChessboard()">
+                        <div style="margin-top: 5px;">
+                            X<input type="number" id="text1ShadowX" class="text-shadow-input" value="2" min="0" max="99" oninput="generateChessboard()">px
+                            Y<input type="number" id="text1ShadowY" class="text-shadow-input" value="2" min="0" max="99" oninput="generateChessboard()">px
+                            Blur<input type="number" id="text1ShadowBlur" class="text-shadow-input" value="3" min="0" max="99" oninput="generateChessboard()">px
+                        </div>
+                    </div>
+                    
+                    <!-- TEXT 2 -->
+                    <div class="text-group">
+                        <input type="checkbox" id="showText2" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">TEXT 2：</label>
+                        <input type="text" id="text2Content" class="text-input" value="PGM LEFT" oninput="generateChessboard()">
+                        <input type="color" id="text2Color" value="#0000ff" onchange="generateChessboard()">
+                        <label class="switch-label">Size（PX）：</label>
+                        <input type="number" id="text2Size" class="text-size-input" value="24" min="8" max="9999" oninput="generateChessboard()">px
+                        <br>
+                        <label class="switch-label">Position：</label>
+                        X<input type="number" id="text2X" class="text-pos-input" value="896" min="0" max="4000" oninput="generateChessboard()">
+                        Y<input type="number" id="text2Y" class="text-pos-input" value="205" min="0" max="4000" oninput="generateChessboard()">
+                        <br>
+                        <input type="checkbox" id="text2Bold" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Bold</label>
+                        
+                        <input type="checkbox" id="text2Stroke" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Outline：</label>
+                        <input type="color" id="text2StrokeColor" value="#000000" onchange="generateChessboard()">
+                        <label class="switch-label">Outline Size：</label>
+                        <input type="number" id="text2StrokeWidth" class="text-stroke-input" value="2" min="1" max="20" oninput="generateChessboard()">px
+                        
+                        <input type="checkbox" id="text2Shadow" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Shadow：</label>
+                        <input type="color" id="text2ShadowColor" value="#666666" onchange="generateChessboard()">
+                        <div style="margin-top: 5px;">
+                            X<input type="number" id="text2ShadowX" class="text-shadow-input" value="2" min="0" max="99" oninput="generateChessboard()">px
+                            Y<input type="number" id="text2ShadowY" class="text-shadow-input" value="2" min="0" max="99" oninput="generateChessboard()">px
+                            Blur<input type="number" id="text2ShadowBlur" class="text-shadow-input" value="3" min="0" max="99" oninput="generateChessboard()">px
+                        </div>
+                    </div>
+                    
+                    <!-- TEXT 3 -->
+                    <div class="text-group">
+                        <input type="checkbox" id="showText3" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">TEXT 3：</label>
+                        <input type="text" id="text3Content" class="text-input" value="PGM RIGHT" oninput="generateChessboard()">
+                        <input type="color" id="text3Color" value="#008000" onchange="generateChessboard()">
+                        <label class="switch-label">Size（PX）：</label>
+                        <input type="number" id="text3Size" class="text-size-input" value="24" min="8" max="9999" oninput="generateChessboard()">px
+                        <br>
+                        <label class="switch-label">Position：</label>
+                        X<input type="number" id="text3X" class="text-pos-input" value="896" min="0" max="4000" oninput="generateChessboard()">
+                        Y<input type="number" id="text3Y" class="text-pos-input" value="205" min="0" max="4000" oninput="generateChessboard()">
+                        <br>
+                        <input type="checkbox" id="text3Bold" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Bold</label>
+                        
+                        <input type="checkbox" id="text3Stroke" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Outline：</label>
+                        <input type="color" id="text3StrokeColor" value="#000000" onchange="generateChessboard()">
+                        <label class="switch-label">Outline Size：</label>
+                        <input type="number" id="text3StrokeWidth" class="text-stroke-input" value="2" min="1" max="20" oninput="generateChessboard()">px
+                        
+                        <input type="checkbox" id="text3Shadow" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Shadow：</label>
+                        <input type="color" id="text3ShadowColor" value="#666666" onchange="generateChessboard()">
+                        <div style="margin-top: 5px;">
+                            X<input type="number" id="text3ShadowX" class="text-shadow-input" value="2" min="0" max="99" oninput="generateChessboard()">px
+                            Y<input type="number" id="text3ShadowY" class="text-shadow-input" value="2" min="0" max="99" oninput="generateChessboard()">px
+                            Blur<input type="number" id="text3ShadowBlur" class="text-shadow-input" value="3" min="0" max="99" oninput="generateChessboard()">px
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图片配置区 -->
+                <div class="item">
+                    <label>10. Photo Upload ：</label>
+                    <br>
+                    <!-- Photo 1  -->
+                    <div class="logo-group">
+                        <input type="checkbox" id="showLogo1" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Photo 1：</label>
+                        <input type="file" id="logo1Upload" class="logo-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleLogoUpload(1)">
+                        <div class="logo-preview" id="logo1PreviewBox">
+                            <img id="logo1PreviewImg" src="" alt="图片1预览" style="display: none;">
+                        </div>
+                        
+                        <label class="switch-label">Position：</label>
+                        X<input type="number" id="logo1X" class="logo-pos-input" value="896" min="0" max="4000" oninput="generateChessboard()">
+                        Y<input type="number" id="logo1Y" class="logo-pos-input" value="400" min="0" max="4000" oninput="generateChessboard()">
+                        <span class="pos-tip">Central Positioning</span>
+                        
+                        <label class="switch-label" style="margin-left: 10px;">Size（PX）：</label>
+                        W<input type="number" id="logo1Width" class="logo-size-input" value="150" min="10" max="999" oninput="syncLogoSize(1)">px
+                        H<input type="number" id="logo1Height" class="logo-size-input" value="80" min="10" max="999" oninput="syncLogoSize(1)">px
+                        <input type="checkbox" id="keepLogo1Ratio" class="checkbox" checked onchange="syncLogoSize(1)">
+                        <label class="switch-label">Lock Ratio</label>
+                        
+                        <label class="switch-label" style="margin-left: 10px;">Opacity（%）：</label>
+                        <input type="number" id="logo1Opacity" class="logo-opacity-input" value="100" min="0" max="100" oninput="generateChessboard()">%
+                    </div>
+
+                    <!-- Photo 2  -->
+                    <div class="logo-group">
+                        <input type="checkbox" id="showLogo2" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Photo 2：</label>
+                        <input type="file" id="logo2Upload" class="logo-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleLogoUpload(2)">
+                        <div class="logo-preview" id="logo2PreviewBox">
+                            <img id="logo2PreviewImg" src="" alt="图片2预览" style="display: none;">
+                        </div>
+                        
+                        <label class="switch-label">Position：</label>
+                        X<input type="number" id="logo2X" class="logo-pos-input" value="896" min="0" max="4000" oninput="generateChessboard()">
+                        Y<input type="number" id="logo2Y" class="logo-pos-input" value="550" min="0" max="4000" oninput="generateChessboard()">
+                        <span class="pos-tip">Central Positioning</span>
+                        
+                        <label class="switch-label" style="margin-left: 10px;">Size（PX）：</label>
+                        W<input type="number" id="logo2Width" class="logo-size-input" value="150" min="10" max="999" oninput="syncLogoSize(2)">px
+                        H<input type="number" id="logo2Height" class="logo-size-input" value="80" min="10" max="999" oninput="syncLogoSize(2)">px
+                        <input type="checkbox" id="keepLogo2Ratio" class="checkbox" checked onchange="syncLogoSize(2)">
+                        <label class="switch-label">Lock Ratio</label>
+                        
+                        <label class="switch-label" style="margin-left: 10px;">Opacity（%）：</label>
+                        <input type="number" id="logo2Opacity" class="logo-opacity-input" value="100" min="0" max="100" oninput="generateChessboard()">%
+                    </div>
+
+                    <!-- Photo 3  -->
+                    <div class="logo-group">
+                        <input type="checkbox" id="showLogo3" class="checkbox" checked onchange="generateChessboard()">
+                        <label class="switch-label">Photo 3：</label>
+                        <input type="file" id="logo3Upload" class="logo-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleLogoUpload(3)">
+                        <div class="logo-preview" id="logo3PreviewBox">
+                            <img id="logo3PreviewImg" src="" alt="图片3预览" style="display: none;">
+                        </div>
+                        
+                        <label class="switch-label">Position：</label>
+                        X<input type="number" id="logo3X" class="logo-pos-input" value="896" min="0" max="4000" oninput="generateChessboard()">
+                        Y<input type="number" id="logo3Y" class="logo-pos-input" value="700" min="0" max="4000" oninput="generateChessboard()">
+                        <span class="pos-tip">Central Positioning</span>
+                        
+                        <label class="switch-label" style="margin-left: 10px;">Size（PX）：</label>
+                        W<input type="number" id="logo3Width" class="logo-size-input" value="150" min="10" max="999" oninput="syncLogoSize(3)">px
+                        H<input type="number" id="logo3Height" class="logo-size-input" value="80" min="10" max="999" oninput="syncLogoSize(3)">px
+                        <input type="checkbox" id="keepLogo3Ratio" class="checkbox" checked onchange="syncLogoSize(3)">
+                        <label class="switch-label">Lock Ratio</label>
+                        
+                        <label class="switch-label" style="margin-left: 10px;">Opacity（%）：</label>
+                        <input type="number" id="logo3Opacity" class="logo-opacity-input" value="100" min="0" max="100" oninput="generateChessboard()">%
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 预览+按钮区 -->
+            <div class="preview-section">
+                <div class="canvas-box">
+                    <canvas id="previewCanvas" width="1792" height="1024"></canvas>
+                </div>
+                <div class="btn-group">
+                    <button class="btn" onclick="generateChessboard()">Genarate</button>
+                    <button class="btn" onclick="downloadChessboard()">Download PNG</button>
+                    <button class="btn" onclick="resetParams()">Reset</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 多图片映射页面 -->
+        <div class="tab-content" id="multiple-content">
+            <div class="param-section">
+                <div class="item">
+                    <label>1. Canvas：</label>
+                    <label class="switch-label">W（PX）：</label>
+                    <input type="number" id="canvasWidth" class="num-input" value="1920" min="100" oninput="updateCanvas()">
+                    <label class="switch-label">H（PX）：</label>
+                    <input type="number" id="canvasHeight" class="num-input" value="1080" min="100" oninput="updateCanvas()">
+                    <label class="switch-label">Background Color：</label>
+                    <input type="color" id="canvasColor" class="color-input" value="#ffffff" oninput="updateCanvas()">
+                    <label class="switch-label">
+                        <input type="checkbox" id="canvasTransparent" class="checkbox" onchange="updateCanvas()">
+                        Alpha Background
+                    </label>
+                </div>
+                
+                <!-- 8个图片上传区域 -->
+                <div class="item">
+                    <label>2. Image Upload（共8个）：</label>
+                    <div class="image-groups">
+                          <!-- 图片1 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 1：</label>
+                            <input type="file" id="imageUpload1" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(1)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth1" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight1" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX1" class="image-pos-input" value="0" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY1" class="image-pos-input" value="0" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                        
+                        <!-- 图片2 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 2：</label>
+                            <input type="file" id="imageUpload2" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(2)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth2" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight2" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX2" class="image-pos-input" value="300" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY2" class="image-pos-input" value="0" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                        
+                        <!-- 图片3 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 3：</label>
+                            <input type="file" id="imageUpload3" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(3)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth3" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight3" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX3" class="image-pos-input" value="600" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY3" class="image-pos-input" value="0" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                        
+                        <!-- 图片4 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 4：</label>
+                            <input type="file" id="imageUpload4" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(4)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth4" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight4" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX4" class="image-pos-input" value="0" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY4" class="image-pos-input" value="200" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                        
+                        <!-- 图片5 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 5：</label>
+                            <input type="file" id="imageUpload5" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(5)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth5" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight5" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX5" class="image-pos-input" value="300" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY5" class="image-pos-input" value="200" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                        
+                        <!-- 图片6 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 6：</label>
+                            <input type="file" id="imageUpload6" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(6)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth6" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight6" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX6" class="image-pos-input" value="600" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY6" class="image-pos-input" value="200" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                        
+                        <!-- 图片7 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 7：</label>
+                            <input type="file" id="imageUpload7" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(7)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth7" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight7" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX7" class="image-pos-input" value="0" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY7" class="image-pos-input" value="400" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                        
+                        <!-- 图片8 -->
+                        <div class="image-group">
+                            <label class="switch-label">Photo 8：</label>
+                            <input type="file" id="imageUpload8" class="image-upload" accept="image/png,image/jpg,image/jpeg" onchange="handleImageUpload(8)">
+                            <br><br>
+                            <label class="switch-label">Size：</label>
+                            W<input type="number" id="imageWidth8" class="image-size-input" value="200" min="10" oninput="updateCanvas()">
+                            H<input type="number" id="imageHeight8" class="image-size-input" value="150" min="10" oninput="updateCanvas()">
+                            <br>
+                            <label class="switch-label">Position：</label>
+                            X<input type="number" id="imageX8" class="image-pos-input" value="300" oninput="updateCanvas()">
+                            Y<input type="number" id="imageY8" class="image-pos-input" value="400" oninput="updateCanvas()">
+                            <span class="coord-tip">（支持负值）</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <div class="canvas-box" id="multipleCanvasBox">
+                    <canvas id="multipleCanvas" width="1920" height="1080"></canvas>
+                </div>
+                <div class="btn-group">
+                    <button class="btn" onclick="updateCanvas()">Update Preview</button>
+                    <button class="btn" onclick="downloadMultipleCanvas()">Download Image</button>
+                    <button class="btn" onclick="resetMultipleParams()">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量存储图片
+        const logos = {1: null, 2: null, 3: null};
+        const images = {1: null, 2: null};
+
+        // 页面加载完成初始化
+        window.onload = function() {
+            // 初始化标签页切换
+            initTabs();
+            // 初始化棋盘格参数
+            calculateAll();
+            generateChessboard();
+            // 初始化多图片画布
+            updateCanvas();
+        };
+
+        // 标签页切换功能
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有活跃状态
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // 添加当前活跃状态
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+        }
+
+        // 计算分辨率和尺寸
+        function calculateAll() {
+            const model = document.getElementById('model').value;
+            const col = parseInt(document.getElementById('col').value) || 1;
+            const row = parseInt(document.getElementById('row').value) || 1;
+            
+            // 不同型号的单屏参数
+            const modelParams = {
+                'T3': { res: '256×128', size: '1×0.5' },
+                'C4': { res: '104×208', size: '0.5×1' },
+                'C5': { res: '84×168', size: '0.5×0.1' },
+                'DN2.9': { res: '168×168', size: '0.5×0.5' },
+                'F3': { res: '128×128', size: '0.5×0.5' },
+                'F3_1M': { res: '128×256', size: '0.5×1' },
+                'F2': { res: '192×192', size: '0.5×0.5' }
+            };
+            
+            // 获取单屏参数
+            const singleRes = modelParams[model].res;
+            const singleSize = modelParams[model].size;
+            
+            // 计算总分辨率
+            const [singleWidth, singleHeight] = singleRes.split('×').map(Number);
+            const totalWidth = singleWidth * col;
+            const totalHeight = singleHeight * row;
+            const totalRes = `${totalWidth}×${totalHeight}`;
+            
+            // 计算总尺寸
+            const [singleSizeW, singleSizeH] = singleSize.split('×').map(Number);
+            const totalSizeW = (singleSizeW * col).toFixed(3);
+            const totalSizeH = (singleSizeH * row).toFixed(3);
+            const totalSize = `${totalSizeW}×${totalSizeH}`;
+            
+            // 更新输入框
+            document.getElementById('singleRes').value = singleRes;
+            document.getElementById('singleSize').value = singleSize + 'm';
+            document.getElementById('totalRes').value = totalRes;
+            document.getElementById('totalSize').value = totalSize + 'm';
+            
+            // 更新画布尺寸
+            const canvas = document.getElementById('previewCanvas');
+            canvas.width = totalWidth;
+            canvas.height = totalHeight;
+            
+            // 重新生成棋盘格
+            generateChessboard();
+        }
+
+        // 辅助函数：计算线段与圆的交点（从起点到圆心的射线与圆的交点）
+        function getLineCircleIntersection(startX, startY, centerX, centerY, radius) {
+            // 计算向量
+            const dx = centerX - startX;
+            const dy = centerY - startY;
+            // 计算向量长度
+            const len = Math.sqrt(dx * dx + dy * dy);
+            // 单位向量
+            const unitX = dx / len;
+            const unitY = dy / len;
+            // 交点 = 圆心 - 单位向量 * 半径（因为要从起点指向圆边缘）
+            const intersectX = centerX - unitX * radius;
+            const intersectY = centerY - unitY * radius;
+            return { x: intersectX, y: intersectY };
+        }
+
+        // 生成棋盘格
+        function generateChessboard() {
+            const canvas = document.getElementById('previewCanvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 获取参数
+            const model = document.getElementById('model').value;
+            const col = parseInt(document.getElementById('col').value) || 1;
+            const row = parseInt(document.getElementById('row').value) || 1;
+            const color1 = document.getElementById('color1').value;
+            const color2 = document.getElementById('color2').value;
+            
+            // 获取单屏分辨率
+            const singleRes = document.getElementById('singleRes').value;
+            const [singleWidth, singleHeight] = singleRes.split('×').map(Number);
+            
+            // 绘制棋盘格
+            for (let i = 0; i < col; i++) {
+                for (let j = 0; j < row; j++) {
+                    // 计算每个格子的位置和大小
+                    const x = i * singleWidth;
+                    const y = j * singleHeight;
+                    const width = singleWidth;
+                    const height = singleHeight;
+                    
+                    // 交替颜色
+                    ctx.fillStyle = (i + j) % 2 === 0 ? color1 : color2;
+                    ctx.fillRect(x, y, width, height);
+                }
+            }
+            
+            // 绘制外框线
+            if (document.getElementById('showOuterFrame').checked) {
+                const lineWidth = parseInt(document.getElementById('outerFrameLineWidth').value) || 3;
+                const lineType = document.getElementById('outerFrameLineType').value;
+                const dashGap = parseInt(document.getElementById('outerFrameDashGap').value) || 5;
+                const color = document.getElementById('outerFrameColor').value;
+                
+                ctx.beginPath();
+                ctx.rect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                if (lineType === 'dashed') {
+                    ctx.setLineDash([dashGap, dashGap]);
+                } else {
+                    ctx.setLineDash([]);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]); // 重置为实线
+            }
+            
+            // 绘制中心圆形
+            if (document.getElementById('showCircle').checked) {
+                const radius = parseInt(document.getElementById('circleRadius').value) || 80;
+                const lineWidth = parseInt(document.getElementById('circleLineWidth').value) || 3;
+                const lineType = document.getElementById('circleLineType').value;
+                const dashGap = parseInt(document.getElementById('circleDashGap').value) || 5;
+                const color = document.getElementById('circleColor').value;
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                if (lineType === 'dashed') {
+                    ctx.setLineDash([dashGap, dashGap]);
+                } else {
+                    ctx.setLineDash([]);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]); // 重置为实线
+            }
+            
+            // 绘制对角线（最终版：从四个角落延伸到圆的外围）
+            if (document.getElementById('showDiagonal').checked) {
+                const showCircle = document.getElementById('showCircle').checked;
+                const circleRadius = parseInt(document.getElementById('circleRadius').value) || 80;
+                const lineWidth = parseInt(document.getElementById('diagonalLineWidth').value) || 3;
+                const lineType = document.getElementById('diagonalLineType').value;
+                const dashGap = parseInt(document.getElementById('diagonalDashGap').value) || 5;
+                const color = document.getElementById('diagonalColor').value;
+                
+                // 计算中心点（圆心）
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                // 定义四个角落的起点
+                const corner1 = {x: 0, y: 0}; // 左上
+                const corner2 = {x: canvas.width, y: canvas.height}; // 右下
+                const corner3 = {x: canvas.width, y: 0}; // 右上
+                const corner4 = {x: 0, y: canvas.height}; // 左下
+                
+                // 计算对角线与圆的交点（终点）
+                let end1, end2, end3, end4;
+                if (showCircle) {
+                    // 显示圆形时：终点是角落到圆心的射线与圆的交点（圆边缘）
+                    end1 = getLineCircleIntersection(corner1.x, corner1.y, centerX, centerY, circleRadius);
+                    end2 = getLineCircleIntersection(corner2.x, corner2.y, centerX, centerY, circleRadius);
+                    end3 = getLineCircleIntersection(corner3.x, corner3.y, centerX, centerY, circleRadius);
+                    end4 = getLineCircleIntersection(corner4.x, corner4.y, centerX, centerY, circleRadius);
+                } else {
+                    // 不显示圆形时：终点是对角的角落（原逻辑）
+                    end1 = corner2;
+                    end2 = corner1;
+                    end3 = corner4;
+                    end4 = corner3;
+                }
+                
+                // 绘制第一条对角线：左上角落 → 圆边缘（右下方向）
+                ctx.beginPath();
+                ctx.moveTo(corner1.x, corner1.y);
+                ctx.lineTo(end1.x, end1.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round'; // 端点圆角更美观
+                if (lineType === 'dashed') {
+                    ctx.setLineDash([dashGap, dashGap]);
+                } else {
+                    ctx.setLineDash([]);
+                }
+                ctx.stroke();
+                
+                // 绘制第二条对角线：右下角落 → 圆边缘（左上方向）
+                ctx.beginPath();
+                ctx.moveTo(corner2.x, corner2.y);
+                ctx.lineTo(end2.x, end2.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                if (lineType === 'dashed') {
+                    ctx.setLineDash([dashGap, dashGap]);
+                } else {
+                    ctx.setLineDash([]);
+                }
+                ctx.stroke();
+                
+                // 绘制第三条对角线：右上角落 → 圆边缘（左下方向）
+                ctx.beginPath();
+                ctx.moveTo(corner3.x, corner3.y);
+                ctx.lineTo(end3.x, end3.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                if (lineType === 'dashed') {
+                    ctx.setLineDash([dashGap, dashGap]);
+                } else {
+                    ctx.setLineDash([]);
+                }
+                ctx.stroke();
+                
+                // 绘制第四条对角线：左下角落 → 圆边缘（右上方向）
+                ctx.beginPath();
+                ctx.moveTo(corner4.x, corner4.y);
+                ctx.lineTo(end4.x, end4.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                if (lineType === 'dashed') {
+                    ctx.setLineDash([dashGap, dashGap]);
+                } else {
+                    ctx.setLineDash([]);
+                }
+                ctx.stroke();
+                
+                // 重置线条样式
+                ctx.setLineDash([]);
+                ctx.lineCap = 'butt';
+            }
+            
+            // 绘制文字
+            drawText(1);
+            drawText(2);
+            drawText(3);
+            
+            // 绘制图片
+            drawLogo(1);
+            drawLogo(2);
+            drawLogo(3);
+        }
+
+        // 绘制文字
+        function drawText(index) {
+            if (!document.getElementById(`showText${index}`).checked) return;
+            
+            const canvas = document.getElementById('previewCanvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            
+            const content = document.getElementById(`text${index}Content`).value;
+            const color = document.getElementById(`text${index}Color`).value;
+            const size = parseInt(document.getElementById(`text${index}Size`).value) || 24;
+            const x = parseInt(document.getElementById(`text${index}X`).value) || 0;
+            const y = parseInt(document.getElementById(`text${index}Y`).value) || 0;
+            const isBold = document.getElementById(`text${index}Bold`).checked;
+            
+            // 设置文字样式
+            ctx.font = `${isBold ? 'bold ' : ''}${size}px 'Microsoft YaHei', Arial`;
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // 绘制阴影
+            if (document.getElementById(`text${index}Shadow`).checked) {
+                const shadowColor = document.getElementById(`text${index}ShadowColor`).value;
+                const shadowX = parseInt(document.getElementById(`text${index}ShadowX`).value) || 0;
+                const shadowY = parseInt(document.getElementById(`text${index}ShadowY`).value) || 0;
+                const shadowBlur = parseInt(document.getElementById(`text${index}ShadowBlur`).value) || 0;
+                
+                ctx.shadowColor = shadowColor;
+                ctx.shadowOffsetX = shadowX;
+                ctx.shadowOffsetY = shadowY;
+                ctx.shadowBlur = shadowBlur;
+            } else {
+                // 重置阴影
+                ctx.shadowColor = 'transparent';
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.shadowBlur = 0;
+            }
+            
+            // 绘制描边
+            if (document.getElementById(`text${index}Stroke`).checked) {
+                const strokeColor = document.getElementById(`text${index}StrokeColor`).value;
+                const strokeWidth = parseInt(document.getElementById(`text${index}StrokeWidth`).value) || 1;
+                
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = strokeWidth;
+                ctx.strokeText(content, x, y);
+            }
+            
+            // 绘制文字
+            ctx.fillText(content, x, y);
+            
+            // 重置阴影（避免影响其他绘制）
+            ctx.shadowColor = 'transparent';
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.shadowBlur = 0;
+        }
+
+        // 处理图片上传
+        function handleLogoUpload(index) {
+            const fileInput = document.getElementById(`logo${index}Upload`);
+            const previewImg = document.getElementById(`logo${index}PreviewImg`);
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        logos[index] = img;
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                        generateChessboard();
+                    };
+                    img.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        }
+
+        // 同步图片尺寸（保持比例）
+        function syncLogoSize(index) {
+            const keepRatio = document.getElementById(`keepLogo${index}Ratio`).checked;
+            if (!keepRatio || !logos[index]) {
+                generateChessboard();
+                return;
+            }
+            
+            // 获取原始宽高比
+            const originalRatio = logos[index].width / logos[index].height;
+            
+            // 获取当前输入值
+            const widthInput = document.getElementById(`logo${index}Width`);
+            const heightInput = document.getElementById(`logo${index}Height`);
+            
+            // 判断哪个输入框触发了事件
+            const activeElement = document.activeElement;
+            
+            if (activeElement === widthInput) {
+                // 根据宽度计算高度
+                const width = parseInt(widthInput.value) || 10;
+                const height = Math.round(width / originalRatio);
+                heightInput.value = height;
+            } else if (activeElement === heightInput) {
+                // 根据高度计算宽度
+                const height = parseInt(heightInput.value) || 10;
+                const width = Math.round(height * originalRatio);
+                widthInput.value = width;
+            }
+            
+            generateChessboard();
+        }
+
+        // 绘制图片
+        function drawLogo(index) {
+            if (!document.getElementById(`showLogo${index}`).checked || !logos[index]) return;
+            
+            const canvas = document.getElementById('previewCanvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            
+            const img = logos[index];
+            const x = parseInt(document.getElementById(`logo${index}X`).value) || 0;
+            const y = parseInt(document.getElementById(`logo${index}Y`).value) || 0;
+            const width = parseInt(document.getElementById(`logo${index}Width`).value) || 100;
+            const height = parseInt(document.getElementById(`logo${index}Height`).value) || 100;
+            const opacity = parseInt(document.getElementById(`logo${index}Opacity`).value) / 100 || 1;
+            
+            // 计算绘制位置（中心定位）
+            const drawX = x - width / 2;
+            const drawY = y - height / 2;
+            
+            // 设置透明度
+            ctx.globalAlpha = opacity;
+            
+            // 绘制图片
+            ctx.drawImage(img, drawX, drawY, width, height);
+            
+            // 重置透明度
+            ctx.globalAlpha = 1;
+        }
+
+        // 下载棋盘格
+        function downloadChessboard() {
+            const canvas = document.getElementById('previewCanvas');
+            const link = document.createElement('a');
+            link.download = `chessboard_${new Date().getTime()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // 重置参数
+        function resetParams() {
+            // 重置基础参数
+            document.getElementById('model').value = 'T3';
+            document.getElementById('col').value = 7;
+            document.getElementById('row').value = 8;
+            
+            // 重置颜色
+            document.getElementById('color1').value = '#000000';
+            document.getElementById('color2').value = '#FFFFFF';
+            
+            // 重置对角线
+            document.getElementById('showDiagonal').checked = true;
+            document.getElementById('diagonalLineType').value = 'solid';
+            document.getElementById('diagonalLineWidth').value = 3;
+            document.getElementById('diagonalDashGap').value = 5;
+            document.getElementById('diagonalColor').value = '#ff0000';
+            
+            // 重置圆形
+            document.getElementById('showCircle').checked = true;
+            document.getElementById('circleLineType').value = 'solid';
+            document.getElementById('circleLineWidth').value = 3;
+            document.getElementById('circleDashGap').value = 5;
+            document.getElementById('circleColor').value = '#00ff00';
+            document.getElementById('circleRadius').value = 80;
+            
+            // 重置外框
+            document.getElementById('showOuterFrame').checked = true;
+            document.getElementById('outerFrameLineType').value = 'solid';
+            document.getElementById('outerFrameLineWidth').value = 3;
+            document.getElementById('outerFrameDashGap').value = 5;
+            document.getElementById('outerFrameColor').value = '#1a90d9';
+            
+            // 重新计算并生成
+            calculateAll();
+        }
+
+        // 处理多图片上传
+        function handleImageUpload(index) {
+            const fileInput = document.getElementById(`imageUpload${index}`);
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        images[index] = img;
+                        updateCanvas();
+                    };
+                    img.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        }
+
+        // 更新多图片画布
+        function updateCanvas() {
+            const canvas = document.getElementById('multipleCanvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            
+            // 获取画布参数
+            const width = parseInt(document.getElementById('canvasWidth').value) || 1920;
+            const height = parseInt(document.getElementById('canvasHeight').value) || 1080;
+            const color = document.getElementById('canvasColor').value;
+            const transparent = document.getElementById('canvasTransparent').checked;
+            
+            // 更新画布尺寸
+            canvas.width = width;
+            canvas.height = height;
+            
+            // 更新背景样式
+            const canvasBox = document.getElementById('multipleCanvasBox');
+            if (transparent) {
+                canvasBox.classList.add('transparent-bg');
+            } else {
+                canvasBox.classList.remove('transparent-bg');
+            }
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 设置背景
+            if (!transparent) {
+                ctx.fillStyle = color;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // 绘制图片
+            for (let i = 1; i <= 8; i++) { // 目前实现2个图片
+                if (images[i]) {
+                    const imgWidth = parseInt(document.getElementById(`imageWidth${i}`).value) || 200;
+                    const imgHeight = parseInt(document.getElementById(`imageHeight${i}`).value) || 150;
+                    const imgX = parseInt(document.getElementById(`imageX${i}`).value) || 0;
+                    const imgY = parseInt(document.getElementById(`imageY${i}`).value) || 0;
+                    
+                    ctx.drawImage(images[i], imgX, imgY, imgWidth, imgHeight);
+                }
+            }
+        }
+
+        // 下载多图片画布
+        function downloadMultipleCanvas() {
+            const canvas = document.getElementById('multipleCanvas');
+            const link = document.createElement('a');
+            link.download = `multiple_image_${new Date().getTime()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // 重置多图片参数
+        function resetMultipleParams() {
+            document.getElementById('canvasWidth').value = 1920;
+            document.getElementById('canvasHeight').value = 1080;
+            document.getElementById('canvasColor').value = '#ffffff';
+            document.getElementById('canvasTransparent').checked = false;
+            
+            // 重置图片参数
+            for (let i = 1; i <= 8; i++) {
+                document.getElementById(`imageWidth${i}`).value = 200;
+                document.getElementById(`imageHeight${i}`).value = 150;
+                document.getElementById(`imageX${i}`).value = 0;
+                document.getElementById(`imageY${i}`).value = 0;
+            }
+            
+            // 清空图片
+            for (let i = 1; i <= 8; i++) {
+                images[i] = null;
+                document.getElementById(`imageUpload${i}`).value = '';
+            }
+            
+            updateCanvas();
+        }
+    </script>
+</body>
+</html>
